@@ -63,9 +63,11 @@ To enable it:
 
 For local development, create an ignored `.env.local` file in the project root with `OPENAI_API_KEY=your_openai_api_key`, then run `npm run dev`. The Vite development server routes `/api/chat` to the same handler. Never prefix the key with `VITE_` or commit it.
 
-## Supabase content tables
+## Supabase setup
 
-Run `supabase/content.sql` in the Supabase SQL Editor to create and seed the `public.portfolios` and `public.services` tables. The script can be rerun safely; it updates existing rows by slug. Row-level security allows public reads of published entries only. Portfolio image values are filenames in `public/assets/`.
+Run `supabase/content.sql` in the Supabase SQL Editor to create and seed the `public.portfolios` and `public.services` tables and create `public.contact_submissions`. The script can be rerun safely; it updates existing content rows by slug. Visitors can read published content and submit enquiries, but cannot read submitted enquiries. Portfolio image values are filenames in `public/assets/`.
+
+The contact form requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the app's environment. Set both in Vercel under **Settings → Environment Variables** and redeploy after running the SQL script. For local development, put the same two values in an ignored `.env.local` file in the project root and restart `npm run dev`. Use the publishable (formerly anon) key only; never put a Supabase service-role key in a `VITE_` variable.
 
 ## Edit your site
 
@@ -81,7 +83,7 @@ Run `supabase/content.sql` in the Supabase SQL Editor to create and seed the `pu
 
 [orayen.tech@gmail.com](mailto:orayen.tech@gmail.com)
 
-The form opens an email draft for the visitor to review and send. Visitors can also download a copy of their project brief.
+The contact form saves project enquiries to Supabase. Visitors can also contact the team by email.
 
 ## Image and font credits
 

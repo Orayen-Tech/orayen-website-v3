@@ -43,7 +43,7 @@ export default function Contact({ service, onSelectService }) {
 
     try {
       const { error } = await supabase
-        .from('orayen contact')
+        .from('contact_submissions')
         .insert([{
           full_name: data.get('name'),
           email: data.get('email'),
