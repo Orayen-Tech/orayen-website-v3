@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { contactEmail } from './config.js'
 import { services } from './content.js'
 import { supabase } from './supabaseClient.js'
@@ -21,9 +21,32 @@ const countries = [
   'Other',
 ]
 
+const maxProjectWords = 200
+
+function limitProjectWords(value) {
+  let wordCount = 0
+
+  for (const match of value.matchAll(/\S+/g)) {
+    wordCount += 1
+    if (wordCount > maxProjectWords) return value.slice(0, match.index)
+  }
+
+  return value
+}
+
 export default function Contact({ service, onSelectService }) {
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
+  const [projectDetails, setProjectDetails] = useState('')
+  const projectDetailsRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const textarea = projectDetailsRef.current
+    if (!textarea) return
+
+    textarea.style.height = 'auto'
+    textarea.style.height = `${textarea.scrollHeight}px`
+  }, [projectDetails])
 
   async function submitBrief(event) {
     event.preventDefault()
@@ -58,6 +81,7 @@ export default function Contact({ service, onSelectService }) {
 
       setStatus('Message sent successfully!')
       form.reset()
+      setProjectDetails('')
       onSelectService('')
 
     } catch (error) {
@@ -181,9 +205,12 @@ export default function Contact({ service, onSelectService }) {
           </label>
 
           <label>
-            Project Details *
+            Project Details * (200 words max)
             <textarea
+              ref={projectDetailsRef}
               name="message"
+              value={projectDetails}
+              onChange={(event) => setProjectDetails(limitProjectWords(event.target.value))}
               placeholder="Tell us about your project"
               required
               rows={4}
