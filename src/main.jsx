@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Contact from './Contact.jsx'
-import Chatbot from './Chatbot.jsx'
+import CursorDust from './CursorDust.jsx'
 import { services } from './content.js'
 import './index.css'
 
@@ -417,14 +417,14 @@ function Footer({ onSelectService }) {
 
           <div className="footer-connect">
             <h3>Let’s Connect</h3>
-            <a className="footer-contact-card" href="tel:+94703670956">
+            <a className="footer-contact-card" href="https://wa.me/94703670956" target="_blank" rel="noopener noreferrer">
               <span className="footer-contact-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <path d="M5 3h4l2 5-2.5 1.5a15 15 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z" />
                 </svg>
               </span>
               <span className="footer-contact-copy">
-                <span className="footer-contact-label">Call our team</span>
+                <span className="footer-contact-label">WhatsApp us</span>
                 <span className="footer-contact-value">070 367 0956</span>
               </span>
             </a>
@@ -541,6 +541,7 @@ function App() {
 
   return (
     <>
+      <CursorDust />
       <a className="skip-link" href="#main">Skip to content</a>
       <Header />
       <main id="main">
@@ -552,7 +553,19 @@ function App() {
         <FAQs />
       </main>
       <Footer onSelectService={setSelectedService} />
-      <Chatbot />
+      <a
+        className="whatsapp-float"
+        href="https://wa.me/94703670956"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20 5.2 16.4A8 8 0 1 1 8 19.3L4 20Z" />
+          <path d="M9 8.5c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4-.1.6a7 7 0 0 0 2.7 2.6c.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5s-1.1.7-1.8.6a8 8 0 0 1-3.4-1.3 9 9 0 0 1-2.8-2.7 7.7 7.7 0 0 1-1.1-2.5c-.1-.8.2-1.5.6-1.7Z" />
+        </svg>
+        <span>Chat on WhatsApp</span>
+      </a>
     </>
   )
 }
