@@ -107,6 +107,54 @@ function Header() {
     }
   }, [menuOpen])
 
+    const [activeSection, setActiveSection] = useState('home')
+
+  useEffect(() => {
+    const sections = document.querySelectorAll(
+      '#home, #about, #services, #portfolio, #contact, #faqs'
+    )
+
+    function updateActiveSection() {
+      const marker = Math.max(120, window.innerHeight * 0.25)
+      let current = 'home'
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > marker) break
+        current = section.id
+      }
+
+      setActiveSection(current)
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+    window.addEventListener('resize', updateActiveSection)
+
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection)
+      window.removeEventListener('resize', updateActiveSection)
+    }
+  }, [])
+  useEffect(() => {
+    const nav = document.getElementById('site-nav')
+    if (!nav) return
+
+    function moveUnderline() {
+      const link = nav.querySelector('a[aria-current="location"]')
+      const isVisible = Boolean(link?.offsetWidth)
+      nav.toggleAttribute('data-underline-visible', isVisible)
+      if (!isVisible) return
+
+      const x = link.offsetLeft + link.offsetWidth / 2
+      const y = link.offsetTop + link.offsetHeight
+      nav.style.setProperty('--underline-x', `${x}px`)
+      nav.style.setProperty('--underline-y', `${y}px`)
+    }
+
+    moveUnderline()
+    window.addEventListener('resize', moveUnderline)
+    return () => window.removeEventListener('resize', moveUnderline)
+  }, [activeSection, menuOpen])
   return (
     <header className="site-header">
       <Logo width={148} height={41} />
@@ -122,7 +170,14 @@ function Header() {
       </button>
       <nav id="site-nav" aria-label="Main navigation">
         {navigation.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={activeSection === id ? 'location' : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+  {label}
+</a>
         ))}
         <a className="mobile-contact" href="#contact" onClick={() => setMenuOpen(false)}>Contact us</a>
       </nav>
@@ -159,7 +214,6 @@ function Hero() {
           <a className="hero-link" href="#services">Explore our services <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <a className="scroll-link" href="#about">About ORAYEN <span aria-hidden="true">↓</span></a>
     </section>
   )
 }
@@ -294,10 +348,10 @@ function ServiceCard({ service, onSelectService }) {
             ref={enquireLink}
             className="service-card-enquire"
             href="#contact"
-            aria-label={`Enquire about ${title}`}
+            aria-label={`Ask a question about ${title}`}
             onClick={() => onSelectService(title)}
           >
-            Enquire about this service <span aria-hidden="true">→</span>
+            Ask a question <span aria-hidden="true">→</span>
           </a>
           <button className="service-card-return" type="button" onClick={showService}>
             <span aria-hidden="true">←</span> Back to service
@@ -561,10 +615,8 @@ function App() {
         aria-label="Chat on WhatsApp"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 20 5.2 16.4A8 8 0 1 1 8 19.3L4 20Z" />
-          <path d="M9 8.5c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4-.1.6a7 7 0 0 0 2.7 2.6c.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5s-1.1.7-1.8.6a8 8 0 0 1-3.4-1.3 9 9 0 0 1-2.8-2.7 7.7 7.7 0 0 1-1.1-2.5c-.1-.8.2-1.5.6-1.7Z" />
-        </svg>
-        <span>Chat on WhatsApp</span>
+              <path d="M12 2a9.8 9.8 0 0 0-8.4 14.8L2 22l5.4-1.4A10 10 0 1 0 12 2Zm0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.9-3.1-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.1 7.1 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.4.2-.4v-.4c0-.1-.5-1.3-.7-1.8s-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3a2.5 2.5 0 0 0-.8 1.9 4.3 4.3 0 0 0 .9 2.3 9.8 9.8 0 0 0 3.8 3.4c.5.2.9.4 1.2.5.5.1.9.1 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .2-1.1-.2-.2-.4-.3Z" />
+            </svg>
       </a>
     </>
   )
