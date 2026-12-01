@@ -256,8 +256,14 @@ function ServiceCard({ service, onSelectService }) {
   return (
     <article
       className={`card${isOpen ? ' is-open' : ''}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
+          setIsHovered(true)
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse') setIsHovered(false)
+      }}
     >
       <div className="service-card-inner">
         <div className="service-card-face service-card-front" aria-hidden={isOpen} inert={isOpen}>
@@ -275,7 +281,12 @@ function ServiceCard({ service, onSelectService }) {
             View details <span aria-hidden="true">↗</span>
           </button>
         </div>
-        <div className="service-card-face service-card-back" aria-hidden={!isOpen} inert={!isOpen}>
+        <div
+          className="service-card-face service-card-back"
+          aria-hidden={!isOpen}
+          inert={!isOpen}
+          onFocus={() => setIsFlipped(true)}
+        >
           <span className="service-back-icon" aria-hidden="true">{icon}</span>
           <p className="service-back-kicker">Let’s make it happen</p>
           <h3>{title}</h3>
