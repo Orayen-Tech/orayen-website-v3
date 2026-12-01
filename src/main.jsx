@@ -77,6 +77,10 @@ function asset(name) {
   return `./assets/${name}`
 }
 
+function serviceSlug(title) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
 function Logo({ width, height }) {
   return (
     <a className="inline-flex shrink-0 items-center" href="#home" aria-label="ORAYEN home">
@@ -195,12 +199,18 @@ function Hero() {
         <div className="collage">
           {collage.map((column) => (
             <div className="collage-column" key={column[0].label}>
-              {column.map(({ photo, label, text, light }) => (
-                <div className={`mini-site photo-${photo}${light ? ' mini-light' : ''}`} key={label}>
-                  <div className="mini-bar">{label}<span>ORAYEN</span></div>
-                  <div className="mini-content">{text}</div>
-                </div>
-              ))}
+              <div className="collage-track">
+                {[0, 1].map((copy) => (
+                  <div className="collage-sequence" key={copy}>
+                    {column.map(({ photo, label, text, light }) => (
+                      <div className={`mini-site photo-${photo}${light ? ' mini-light' : ''}`} key={label}>
+                        <div className="mini-bar">{label}<span>ORAYEN</span></div>
+                        <div className="mini-content">{text}</div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -210,8 +220,7 @@ function Hero() {
         <h1 id="hero-heading">Build your next<br /> <em>digital experience.</em></h1>
         <p className="hero-summary">ORAYEN creates websites, mobile apps, and designs for businesses and individuals from our base in Sri Lanka.</p>
         <div className="actions">
-          <a className="button button-white" href="#contact">Start a project <span className="circle-arrow" aria-hidden="true">→</span></a>
-          <a className="hero-link" href="#services">Explore our services <span aria-hidden="true">↓</span></a>
+          <a className="hero-link button button-white" href="#services">Explore our services <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
@@ -281,7 +290,7 @@ function ServiceVisual({ type }) {
   )
 }
 
-function ServiceCard({ service, onSelectService }) {
+function ServiceCard({ service, onSelectService, targetedService }) {
   const [isFlipped, setIsFlipped] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
   const focusTarget = useRef('')
@@ -296,6 +305,10 @@ function ServiceCard({ service, onSelectService }) {
     focusTarget.current = ''
   }, [isOpen])
 
+  useEffect(() => {
+    setIsFlipped(targetedService === title)
+  }, [targetedService, title])
+
   function showEnquiry() {
     focusTarget.current = 'back'
     setIsFlipped(true)
@@ -309,6 +322,7 @@ function ServiceCard({ service, onSelectService }) {
 
   return (
     <article
+      id={`service-${serviceSlug(title)}`}
       className={`card${isOpen ? ' is-open' : ''}`}
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
@@ -362,7 +376,7 @@ function ServiceCard({ service, onSelectService }) {
   )
 }
 
-function Services({ onSelectService }) {
+function Services({ onSelectService, targetedService }) {
   return (
     <section id="services" className="section section-soft" aria-labelledby="services-heading">
       <div className="wrap">
@@ -372,7 +386,12 @@ function Services({ onSelectService }) {
         </div>
         <div className="cards">
           {services.map((service) => (
-            <ServiceCard key={service.title} service={service} onSelectService={onSelectService} />
+            <ServiceCard
+              key={service.title}
+              service={service}
+              onSelectService={onSelectService}
+              targetedService={targetedService}
+            />
           ))}
         </div>
       </div>
@@ -465,7 +484,13 @@ function Footer({ onSelectService }) {
           <div className="footer-links">
             <h3>Our Expertise</h3>
             {services.map(({ title }) => (
-              <a key={title} href="#contact" onClick={() => onSelectService(title)}>{title}</a>
+              <a
+                key={title}
+                href={`#service-${serviceSlug(title)}`}
+                onClick={() => onSelectService(title)}
+              >
+                {title}
+              </a>
             ))}
           </div>
 
@@ -534,17 +559,13 @@ function Footer({ onSelectService }) {
           <p>Built with purpose by ORAYEN</p>
         </div>
       </div>
-      <a className="footer-back-to-top" href="#home" aria-label="Back to top">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 14 6-6 6 6M12 8v11" />
-        </svg>
-      </a>
     </footer>
   )
 }
 
 function App() {
   const [selectedService, setSelectedService] = useState('')
+  const [targetedService, setTargetedService] = useState('')
 
   useEffect(() => {
     const stage = document.querySelector('.intro-stage')
@@ -601,23 +622,12 @@ function App() {
       <main id="main">
         <Hero />
         <About />
-        <Services onSelectService={setSelectedService} />
+        <Services onSelectService={setSelectedService} targetedService={targetedService} />
         <Portfolio />
         <Contact service={selectedService} onSelectService={setSelectedService} />
         <FAQs />
       </main>
-      <Footer onSelectService={setSelectedService} />
-      <a
-        className="whatsapp-float"
-        href="https://wa.me/94703670956"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2a9.8 9.8 0 0 0-8.4 14.8L2 22l5.4-1.4A10 10 0 1 0 12 2Zm0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.9-3.1-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.1 7.1 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.4.2-.4v-.4c0-.1-.5-1.3-.7-1.8s-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3a2.5 2.5 0 0 0-.8 1.9 4.3 4.3 0 0 0 .9 2.3 9.8 9.8 0 0 0 3.8 3.4c.5.2.9.4 1.2.5.5.1.9.1 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .2-1.1-.2-.2-.4-.3Z" />
-            </svg>
-      </a>
+      <Footer onSelectService={setTargetedService} />
     </>
   )
 }
