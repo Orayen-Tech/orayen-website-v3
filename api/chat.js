@@ -18,6 +18,11 @@ function sendError(res, status, message) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
 
+    // Security: Disable unused chatbot functionality by default.
+  if (process.env.ORAYEN_CHAT_ENABLED !== 'true') {
+    return sendError(res, 404, 'Not found.')
+  }
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return sendError(res, 405, 'Only POST requests are supported.')
